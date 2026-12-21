@@ -26,7 +26,7 @@
 #   - tests/apt-snapshot-test.sh proves it builds with the live mirror blocked,
 #     fails clearly with the snapshot source blocked, and that the final image's
 #     apt sources name neither the snapshot nor the cache.
-ARG APT_SNAPSHOT=20261215T070000Z
+ARG APT_SNAPSHOT=20261221T190000Z
 ARG APT_SNAPSHOT_BASE=https://snapshot.debian.org/archive/debian
 
 FROM python:3.15-slim
