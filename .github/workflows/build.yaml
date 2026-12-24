@@ -68,7 +68,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Fetch secrets from Infisical
+      # Fetch only the secrets each job needs.
+      - name: Fetch HB_USERNAME from Infisical
         if: github.event_name != 'pull_request'
         uses: Infisical/secrets-action@v1.0.18
         with:
@@ -77,6 +78,33 @@ jobs:
           env-slug: prod
           project-slug: homelab-bz-gt
           secret-path: /
+          secret-name: HB_USERNAME
+          export-type: env
+          domain: http://infisical-infisical-standalone-infisical.infisical.svc.cluster.local:8080
+
+      - name: Fetch HB_PASSWORD from Infisical
+        if: github.event_name != 'pull_request'
+        uses: Infisical/secrets-action@v1.0.18
+        with:
+          method: oidc
+          identity-id: ${{ vars.INFISICAL_IDENTITY_ID }}
+          env-slug: prod
+          project-slug: homelab-bz-gt
+          secret-path: /
+          secret-name: HB_PASSWORD
+          export-type: env
+          domain: http://infisical-infisical-standalone-infisical.infisical.svc.cluster.local:8080
+
+      - name: Fetch the CICD App pair from Infisical
+        if: github.event_name != 'pull_request'
+        uses: Infisical/secrets-action@v1.0.18
+        with:
+          method: oidc
+          identity-id: ${{ vars.INFISICAL_IDENTITY_ID }}
+          env-slug: prod
+          project-slug: homelab-bz-gt
+          secret-path: /ci/cicd-app
+          include-imports: false
           export-type: env
           domain: http://infisical-infisical-standalone-infisical.infisical.svc.cluster.local:8080
 
