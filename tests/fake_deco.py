@@ -18,7 +18,7 @@ from Crypto.PublicKey import RSA
 from Crypto.Util.Padding import pad
 
 STOK = "fakestok"
-KEY = RSA.generate(1024)  # test-only, made per run
+KEY = RSA.generate(2048)  # test-only, made per run
 LOGIN = "login?form=login"
 
 # What to do with a path instead of answering it from `responses`.
