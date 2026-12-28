@@ -37,10 +37,23 @@ READ_BODY = json.dumps({"operation": "read"})
 
 
 def make_deco_client(host, password, username, timeout):
-    """The real client: tplinkrouterc6u's TPLinkDecoClient (RSA/AES `luci` login)."""
+    """The real client: tplinkrouterc6u's TPLinkDecoClient (RSA/AES `luci` login).
+
+    Since 5.42.0 TPLinkDecoClient wraps authorize() and request() in its own
+    retries and re-logins. Those would multiply the one retry poll_once() makes
+    and repeat device_list, which must never be retried. So call the methods
+    underneath the wrappers: one call here is one try at the router.
+    """
     from tplinkrouterc6u import TPLinkDecoClient
 
-    return TPLinkDecoClient(host, password, username=username, timeout=timeout)
+    class SingleTryDecoClient(TPLinkDecoClient):
+        def authorize(self):
+            return super(TPLinkDecoClient, self).authorize()
+
+        def request(self, *args, **kwargs):
+            return super(TPLinkDecoClient, self).request(*args, **kwargs)
+
+    return SingleTryDecoClient(host, password, username=username, timeout=timeout)
 
 
 @dataclass

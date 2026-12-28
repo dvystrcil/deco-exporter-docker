@@ -28,7 +28,7 @@ set -e
 docker run --rm --entrypoint python3 "$IMAGE" -c '
 import importlib.metadata as m, importlib.util as u, sys
 v = m.version("tplinkrouterc6u")
-assert v == "5.38.0", v
+assert v == "5.47.0", v
 assert u.find_spec("pip") is None, "pip still installed"
 print("tplinkrouterc6u", v, "ok; pip absent")'
 

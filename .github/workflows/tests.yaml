@@ -26,10 +26,10 @@ jobs:
       # library's wheel hash changes, that is a new, unvetted artifact.
       - name: Lock still pins the vetted tplinkrouterc6u wheel
         run: |
-          grep -q 'cf50956dc95ad86c9f77cd3be22f34bdd56087b5e86ce89a82cf36a59da4fd6f' requirements.txt \
-            || { echo "::error::requirements.txt no longer carries the AC1-vetted wheel hash (homelab#1931)"; exit 1; }
-          grep -q '^tplinkrouterc6u==5.38.0 ' requirements.txt \
-            || { echo "::error::tplinkrouterc6u is no longer pinned to 5.38.0"; exit 1; }
+          grep -q 'c0e5a496c1b8a4f5a3ba00354e8cfc6a73845b3e91625551345f5309ba99e289' requirements.txt \
+            || { echo "::error::requirements.txt no longer carries the vetted wheel hash (homelab#1931)"; exit 1; }
+          grep -q '^tplinkrouterc6u==5.47.0 ' requirements.txt \
+            || { echo "::error::tplinkrouterc6u is no longer pinned to 5.47.0"; exit 1; }
 
       - name: Install the runtime lock (hashed, wheels only) + pytest
         run: |
@@ -49,7 +49,7 @@ jobs:
             echo "::error::could not read a pass count from pytest output"; exit 1
           fi
           echo "passed $count test(s)"
-          if [ "$count" -lt 30 ]; then
-            echo "::error::only $count tests passed; 37 existed when this check was written"
+          if [ "$count" -lt 50 ]; then
+            echo "::error::only $count tests passed; 56 existed when this check was last updated"
             exit 1
           fi
