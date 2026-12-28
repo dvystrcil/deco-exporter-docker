@@ -19,10 +19,16 @@ flowchart LR
 ## How it talks to the router
 
 Login is TP-Link's RSA/AES `luci` scheme, through
-[`tplinkrouterc6u`](https://pypi.org/project/tplinkrouterc6u/) 5.38.0's
+[`tplinkrouterc6u`](https://pypi.org/project/tplinkrouterc6u/) 5.47.0's
 `TPLinkDecoClient`. The wheel is pinned by sha256 in the hashed
 `requirements.txt` and installed wheels-only; CI fails if the vetted hash
-disappears from the lock.
+disappears from the lock. Renovate offers a PyPI release only once it is 7 days
+old (homelab#674).
+
+A Renovate PR for `tplinkrouterc6u` fails that check on purpose: read the diff
+between the two wheels first, then move the version and hash in
+`requirements.in`, `requirements.txt`, `tests.yaml`, `bin/smoke-test.sh`,
+`Dockerfile` and here.
 
 Each poll is one short session: log in, read, log out. The Deco allows one
 admin session, so holding it open would lock the Deco app out.
@@ -40,7 +46,9 @@ safe. The library's `get_status()`, `get_firmware()` and `get_mesh_nodes()`
 are never called; they make extra reads, including `device_list`.
 
 On any error the exporter logs in again with a fresh session and retries once.
-`device_list` is never retried.
+`device_list` is never retried. The library has retried by itself since 5.42.0;
+`make_deco_client()` bypasses that, and `tests/test_library_retries.py` counts
+the requests a fake router receives.
 
 ## Metrics
 

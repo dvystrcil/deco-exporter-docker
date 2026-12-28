@@ -4,7 +4,7 @@
 # Dependencies install from a fully hashed lock (requirements.txt), wheels
 # only. `--only-binary :all:` matters: the lock also carries the sdist hash
 # uv emits for tplinkrouterc6u, and refusing sdists means the only artifact
-# pip can accept is the wheel vetted in AC1 (sha256 cf50956d…).
+# pip can accept is the vetted wheel (homelab#1931, sha256 c0e5a496…).
 # OS packages: upgraded from a pinned Debian snapshot (homelab#3053, D-051).
 # python:3.15-slim is a moving tag that upstream republishes on its own
 # schedule. Without an upgrade, a rebuild re-ships whatever Debian packages it

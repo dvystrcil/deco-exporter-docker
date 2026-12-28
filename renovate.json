@@ -2,5 +2,12 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "local>dvystrcil/renovate-config"
+  ],
+  "packageRules": [
+    {
+      "description": "7-day cooldown (homelab#674): a compromised release is usually pulled within days. PyPI gives release dates, which this needs. tplinkrouterc6u gets the router password, and each new version is read before its hash is pinned (README).",
+      "matchDatasources": ["pypi"],
+      "minimumReleaseAge": "7 days"
+    }
   ]
 }
