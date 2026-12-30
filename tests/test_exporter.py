@@ -341,6 +341,33 @@ def test_mesh_failure_does_not_fail_the_client_scrape():
     assert f.paths().count(DEVICE_LIST) == 1, "no re-login retry storm on the risky call"
 
 
+def test_failed_poll_drops_mesh_series_too():
+    # README: "A failed or stale poll exports deco_scrape_success 0 and no
+    # client, router or mesh series". The mesh read only runs after a good
+    # poll, so once polls start failing its last result must not linger --
+    # each failed attempt refreshes last_attempt, so staleness alone would
+    # never hide it.
+    r = default_responses()
+    ok = r[CLIENT_LIST]
+    r[CLIENT_LIST] = [ok] + [Exception("down")] * 4
+    f = FakeFactory(responses=r)
+    clock = Clock(1000.0)
+    p = Poller(cfg(mesh_enabled=True), f, clock=clock)
+
+    p.poll_once()
+    assert "deco_mesh_node_info" in names(render(p, clock))
+
+    for _ in range(2):  # two failed polls, well past any staleness window
+        clock.t += 600
+        p.poll_once()
+        text = render(p, clock)
+        assert value(text, "deco_scrape_success") == 0
+        assert not {"deco_mesh_scrape_success", "deco_mesh_node_info",
+                    "deco_mesh_node_connected",
+                    "deco_mesh_node_backhaul_signal_dbm",
+                    "deco_mesh_node_backhaul_rate_raw"} & names(text)
+
+
 def test_mesh_disabled_exports_no_mesh_series(factory):
     clock = Clock()
     p = Poller(cfg(), factory, clock=clock)
