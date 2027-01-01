@@ -368,12 +368,56 @@ def test_failed_poll_drops_mesh_series_too():
                     "deco_mesh_node_backhaul_rate_raw"} & names(text)
 
 
+class TickingClock(Clock):
+    """One second passes every time anything asks for the time."""
+
+    def __call__(self):
+        self.t += 1
+        return self.t
+
+
+def test_mesh_read_time_is_when_device_list_was_sent_not_when_the_poll_began():
+    # homelab bin/poll-backhaul-impact.py compares pings near this time with
+    # the rest, to judge whether device_list hurts the backhaul. The poll's own
+    # start would put the window seconds too early.
+    p = Poller(cfg(mesh_enabled=True), FakeFactory(), clock=TickingClock(1000.0))
+    p.poll_once()
+    text = render(p, Clock(p.state.last_attempt))
+    poll_start = value(text, "deco_last_success_timestamp_seconds")
+    assert value(text, "deco_mesh_last_attempt_timestamp_seconds") > poll_start
+    assert value(text, "deco_mesh_read_duration_seconds") >= 0
+
+
+def test_mesh_read_time_holds_between_reads():
+    clock = Clock(1000.0)
+    p = Poller(cfg(mesh_enabled=True, mesh_interval=600), FakeFactory(), clock=clock)
+    seen = []
+    for _ in range(11):  # 0, 60, ... 600 s
+        p.poll_once()
+        seen.append(value(render(p, clock), "deco_mesh_last_attempt_timestamp_seconds"))
+        clock.t += 60
+    assert seen == [1000.0] * 10 + [1600.0]
+
+
+def test_failed_mesh_read_still_reports_when_it_was_tried():
+    # A device_list that breaks the backhaul may well fail itself. Dropping its
+    # time would hide exactly the reads that matter.
+    r = default_responses()
+    r[DEVICE_LIST] = Exception("device_list failed")
+    clock = Clock(1000.0)
+    p = Poller(cfg(mesh_enabled=True), FakeFactory(responses=r), clock=clock)
+    p.poll_once()
+    text = render(p, clock)
+    assert value(text, "deco_mesh_scrape_success") == 0
+    assert value(text, "deco_mesh_last_attempt_timestamp_seconds") == 1000.0
+    assert value(text, "deco_mesh_read_duration_seconds") is not None
+
+
 def test_mesh_disabled_exports_no_mesh_series(factory):
     clock = Clock()
     p = Poller(cfg(), factory, clock=clock)
     p.poll_once()
-    assert not any(n.startswith("deco_mesh_node") or n == "deco_mesh_scrape_success"
-               for n in names(render(p, clock)))
+    assert {n for n in names(render(p, clock)) if n.startswith("deco_mesh_")} == {"deco_mesh_stats_enabled"}
 
 
 def test_mesh_enabled_flag_is_itself_exported(factory):

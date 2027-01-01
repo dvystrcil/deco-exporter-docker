@@ -63,6 +63,8 @@ the requests a fake router receives.
 | `deco_cpu_usage`, `deco_memory_usage` | | as reported (`cpu_usage`, `mem_usage`) |
 | `deco_mesh_stats_enabled` | | 1 if AC8's `device_list` read is on |
 | `deco_mesh_scrape_success` | | last `device_list` read OK (only when enabled) |
+| `deco_mesh_last_attempt_timestamp_seconds` | | when `device_list` was last sent, **even if it failed**; the input for measuring its effect on the backhaul (`homelab/bin/poll-backhaul-impact.py --poll-metric`) |
+| `deco_mesh_read_duration_seconds` | | wall time of that one call |
 | `deco_mesh_node_info` | `mac`, `name`, `role`, `model`, `parent_mac`, `firmware` | one per Deco unit |
 | `deco_mesh_node_connected` | `mac` | `group_status == connected` |
 | `deco_mesh_node_backhaul_signal_dbm` | `mac`, `band` | uplink signal per band |
