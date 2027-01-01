@@ -93,6 +93,8 @@ class State:
     mem: float | None = None
     mesh_success: bool | None = None  # None = not attempted yet
     mesh_nodes: list = field(default_factory=list)
+    mesh_attempt: float | None = None   # when device_list was last sent, good or not
+    mesh_duration: float | None = None
 
 
 def _mac(raw):
@@ -254,7 +256,7 @@ class Poller:
                 s.last_success = start
                 s.clients, s.cpu, s.mem = result
             if mesh is not None:
-                s.mesh_success, s.mesh_nodes = mesh
+                s.mesh_success, s.mesh_nodes, s.mesh_attempt, s.mesh_duration = mesh
 
     def _mesh_due(self, now):
         if not self.config.mesh_enabled:
@@ -266,17 +268,23 @@ class Poller:
 
     def _read_mesh(self, client):
         # Never retried and never re-logged-in for: this is the risky call.
+        # Its own start time and length are kept even when it fails, so its
+        # effect on the backhaul can be measured apart from the normal poll's.
+        start = self.clock()
+        mono = time.monotonic()
         try:
-            return True, parse_mesh(client.request(DEVICE_LIST, READ_BODY))
+            ok, nodes = True, parse_mesh(client.request(DEVICE_LIST, READ_BODY))
         except Exception as e:
             log.warning("deco mesh read failed: %s", self._scrub(e))
-            return False, []
+            ok, nodes = False, []
+        return ok, nodes, start, time.monotonic() - mono
 
     def snapshot(self):
         with self._lock:
             s = self.state
             return State(s.success, s.last_attempt, s.last_success, s.duration,
-                         list(s.clients), s.cpu, s.mem, s.mesh_success, list(s.mesh_nodes))
+                         list(s.clients), s.cpu, s.mem, s.mesh_success, list(s.mesh_nodes),
+                         s.mesh_attempt, s.mesh_duration)
 
     def run_forever(self, stop_event):
         while not stop_event.is_set():

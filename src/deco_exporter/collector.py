@@ -116,6 +116,14 @@ class DecoCollector:
             "deco_mesh_scrape_success",
             "1 if the last mesh (device_list) read succeeded.",
             value=1 if s.mesh_success else 0)
+        yield GaugeMetricFamily(
+            "deco_mesh_last_attempt_timestamp_seconds",
+            "Unix time the last mesh (device_list) read was sent, whether or not it succeeded.",
+            value=s.mesh_attempt)
+        yield GaugeMetricFamily(
+            "deco_mesh_read_duration_seconds",
+            "Wall time of the last mesh (device_list) read alone.",
+            value=s.mesh_duration)
         if not s.mesh_success:
             return
 
