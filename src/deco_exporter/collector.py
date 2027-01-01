@@ -58,7 +58,11 @@ class DecoCollector:
         if ok:
             yield from self._clients(s)
             yield from self._router(s)
-        if not stale and s.mesh_success is not None:
+        # Mesh series follow the same rule as client/router series: a failed
+        # poll exports none of them. Gating on staleness alone would keep the
+        # last good mesh data forever while polls keep failing, because each
+        # failed attempt refreshes last_attempt and so never looks stale.
+        if ok and s.mesh_success is not None:
             yield from self._mesh(s)
 
     def _clients(self, s):
